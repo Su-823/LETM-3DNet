@@ -23,14 +23,6 @@ import torch
 import mamba_ssm
 ```
 
-![network](https://github.com/bowang-lab/U-Mamba/blob/main/assets/U-Mamba-network.png)
-
-
-
-https://github.com/bowang-lab/U-Mamba/assets/19947331/1ac552d6-4ffd-4909-ba31-7b48644fd104
-
-
-
 
 ## Model Training
 Put your own dataset into the `data` folder. Our module is built based on U-Mamaba [U-Mamba](https://github.com/bowang-lab/U-Mamba) framework. If you want to train the model on your own dataset, please follow this [guideline](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md) to prepare the dataset. 
