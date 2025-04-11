@@ -35,7 +35,7 @@ nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
 
 - Preprocessing the cinial text data (need to change the data path of cilnic data)
 ```bash
-python EC_embedding.py
+python LATM_ECS/EC_embedding.py
 ```
 
 ### Train 3D models
@@ -49,7 +49,7 @@ You need to change the clinical data path in Trainer by yourself!
 ## Inference
 
 ```bash
-python umamba/nnunetv2/inference/test.py
+python LATM_ECS/inference/test.py
 ```
 you need to change the model path and test data path by yourself!
 
