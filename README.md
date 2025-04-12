@@ -1,5 +1,5 @@
 
-Official repository for LATM-ECS: A Language-Aware Transformer-Mamba Model for Esophageal Cancer Segmentation
+Official repository for LANTERN-Net: A Language-Enhanced Transformer-Mamba Network for Esophageal Cancer Segmentation
 
 ## Abstract
 
