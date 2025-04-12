@@ -13,7 +13,7 @@ Requirements: `Ubuntu 20.04`, `CUDA 11.8`
 2. Install [Pytorch](https://pytorch.org/get-started/previous-versions/#linux-and-windows-4) 2.0.1: `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118`
 3. Install [Mamba](https://github.com/state-spaces/mamba): `pip install causal-conv1d>=1.2.0` and `pip install mamba-ssm --no-cache-dir`
 4. Download code: `git clone https://github.com/LATM_ECS`
-5. `cd LATM_ECS/umamba` and run `pip install -e .`
+5. `cd LANTERN_ECS/umamba` and run `pip install -e .`
 
 
 sanity test: Enter python command-line interface and run
@@ -35,7 +35,7 @@ nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
 
 - Preprocessing the cinial text data (need to change the data path of cilnic data)
 ```bash
-python LATM_ECS/EC_embedding.py
+python LANTERN_ECS/EC_embedding.py
 ```
 
 ### Train 3D models
@@ -49,7 +49,7 @@ You need to change the clinical data path in Trainer by yourself!
 ## Inference
 
 ```bash
-python LATM_ECS/inference/test.py
+python LANTERN_ECS/inference/test.py
 ```
 you need to change the model path and test data path by yourself!
 
@@ -62,7 +62,7 @@ The default data directory for the module is preset to /data. Users with existin
 
 ```python
 # An example to set other data path,
-base = '/home/user_name/Documents/LATM_ECS/data'
+base = '/home/user_name/Documents/LANTERN_ECS/data'
 nnUNet_raw = join(base, 'nnUNet_raw') # or change to os.environ.get('nnUNet_raw')
 nnUNet_preprocessed = join(base, 'nnUNet_preprocessed') # or change to os.environ.get('nnUNet_preprocessed')
 nnUNet_results = join(base, 'nnUNet_results') # or change to os.environ.get('nnUNet_results')
