@@ -72,5 +72,5 @@ nnUNet_results = join(base, 'nnUNet_results') # or change to os.environ.get('nnU
 
 ## Acknowledgements
 
-We acknowledge all the authors of the employed public datasets, allowing the community to use these valuable resources for research purposes. We also thank the authors of [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) and [Mamba](https://github.com/state-spaces/mamba) for making their valuable code publicly available.
+We sincerely thank our collaborating hospital for providing valuable data support for this study. The dataset is publicly available and we encourage the research community to utilize it for further scientific exploration. We also thank the authors of [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) and [Mamba](https://github.com/state-spaces/mamba) for making their valuable code publicly available.
 
