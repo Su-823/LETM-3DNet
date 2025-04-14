@@ -1,9 +1,25 @@
 
 Official repository for LANTERN-Net: A Language-Enhanced Transformer-Mamba Network for Esophageal Cancer Segmentation
 
-## Abstract
+<p align="center">
+  <img src="image/arch.jpg" alt="LANTERN-Net Architecture" width="600"/>
+</p>
 
-Esophageal cancer (EC) is one of the most lethal cancers worldwide, ranking seventh in incidence and sixth in mortality globally. With the acceleration of population aging, the disease burden of EC is expected to increase further. Improving diagnostic accuracy and long-term treatment outcomes has become an urgent challenge. Precise lesion segmentation plays a crucial role in enhancing the diagnosis and treatment of EC by accurately delineating tumor boundaries and providing critical guidance for surgical and therapeutic planning. In recent years, machine learning has shown great promise in EC lesion segmentation. However, challenges such as limited data availability, complex and diverse tumor morphology, unclear boundaries, and insufficient multimodal data fusion have hindered the performance of existing methods. To address these issues, we propose an attention-enhanced Mamba model for referencing segmentation of EC, which incorporates key morphological features such as spatial location, lesion length, and T staging to support accurate localization and boundary determination, thereby significantly improving segmentation accuracy and robustness. Within this model, we design a pluggable multimodal fusion module that leverages cross-modal alignment constraints and attention mechanisms to effectively integrate clinical text and medical image features, focusing on the morphological characteristics of EC. We further construct a pixel-level multimodal-aware loss function tailored to EC, which mitigates class imbalance and long-tail distribution problems, substantially enhancing segmentation performance. Experimental results demonstrate that our model outperforms existing methods on both validation and test datasets in terms of segmentation accuracy. To facilitate further research in EC referencing segmentation and multimodal learning, we also build the first esophageal cancer semantic segmentation dataset that integrates clinical text and CT images, with precisely annotated ground truth, filling a critical gap in multimodal data resources for this domain.
+## Description of the Proposed Framework
+
+### 2.1 Purpose of the Framework
+This framework is designed to perform esophageal cancer (EC) segmentation on CT images guided by clinical text. By leveraging textual information to supplement morphological features of EC, the model aims to enhance segmentation accuracy and robustness.
+
+### 2.2 Overview of the Architecture
+**Vision Branch**:  
+This branch adopts an encoder-decoder structure based on the CNN-Mamba architecture. It takes 3D CT images of esophageal cancer as input and outputs the corresponding segmentation masks.
+
+**Clinical Text Branch**:  
+Structured clinical text information is first encoded and the encoded vision features from the Vision Branch are then adopted for cross-modal fusion and alignment. The decoder in this branch processes the fused features and transmits them to the fusion module.
+
+**Fusion Module**:  
+This module receives encoded features from the Vision Branch and decoded features from the text branch. Through skipping connections, the fused features are passed to the decoder of the Vision Branch to refine segmentation performance.
+
 
 ## Installation 
 
@@ -25,7 +41,7 @@ import mamba_ssm
 
 
 ## Model Training
-Put your own dataset into the `data` folder. Our module is built based on U-Mamaba [U-Mamba](https://github.com/bowang-lab/U-Mamba) framework. If you want to train the model on your own dataset, please follow this [guideline](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md) to prepare the dataset. 
+Simply place your dataset into the data folder. To ensure compatibility, make sure it's formatted according to the instructions in this guideline [guideline](https://github.com/MIC-DKFZ/nnUNet/blob/master/documentation/dataset_format.md). 
 
 ### Preprocessing
 - Preprocessing the CT image
@@ -42,16 +58,16 @@ python LANTERN_ECS/EC_embedding.py
 
 
 ```bash
-nnUNetv2_train DATASET_ID 3d_fullres all -tr nnUNetTrainerUMambaEnc
+nnUNetv2_train DATASET_ID 3d_fullres all -tr nnUNetTrainerUMambaEnc    #need to change the clinical data path in Trainer
 ```
-You need to change the clinical data path in Trainer by yourself!
 
-## Inference
+
+## Model Inference
 
 ```bash
-python LANTERN_ECS/inference/test.py
+python LANTERN_ECS/inference/test.py    #need to change the model path and test data path
 ```
-you need to change the model path and test data path by yourself!
+
 
 
 ## Remarks
@@ -72,5 +88,5 @@ nnUNet_results = join(base, 'nnUNet_results') # or change to os.environ.get('nnU
 
 ## Acknowledgements
 
-We sincerely thank our collaborating hospital for providing valuable data support for this study. The dataset is publicly available and we encourage the research community to utilize it for further scientific exploration. We also thank the authors of [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) and [Mamba](https://github.com/state-spaces/mamba) for making their valuable code publicly available.
+We sincerely thank our collaborating hospital for providing valuable data support for this study. The dataset is publicly available and we encourage the research community to utilize it for further scientific exploration. We also thank the authors of [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) and [Mamba](https://github.com/state-spaces/mamba) for making their valuable code publicly available. We also extend our appreciation to all our partners and collaborators who contributed to this work, as well as to the researchers whose insights and open-source contributions have supported and inspired our development. 
 
