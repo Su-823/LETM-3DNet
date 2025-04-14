@@ -7,10 +7,10 @@ Official repository for LANTERN-Net: A Language-Enhanced Transformer-Mamba Netwo
 
 ## Description of the Proposed Framework
 
-### 2.1 Purpose of the Framework
+### Purpose of the Framework
 This framework is designed to perform esophageal cancer (EC) segmentation on CT images guided by clinical text. By leveraging textual information to supplement morphological features of EC, the model aims to enhance segmentation accuracy and robustness.
 
-### 2.2 Overview of the Architecture
+### Overview of the Architecture
 **Vision Branch**:  
 This branch adopts an encoder-decoder structure based on the CNN-Mamba architecture. It takes 3D CT images of esophageal cancer as input and outputs the corresponding segmentation masks.
 
