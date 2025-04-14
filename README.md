@@ -51,7 +51,7 @@ nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
 
 - Preprocessing the cinial text data (need to change the data path of cilnic data)
 ```bash
-python LANTERN_ECS/EC_embedding.py
+python LANTERN_Net/EC_embedding.py
 ```
 
 ### Train 3D models
@@ -78,7 +78,7 @@ The default data directory for the module is preset to /data. Users with existin
 
 ```python
 # An example to set other data path,
-base = '/home/user_name/Documents/LANTERN_ECS/data'
+base = '/home/user_name/Documents/LANTERN_Net/data'
 nnUNet_raw = join(base, 'nnUNet_raw') # or change to os.environ.get('nnUNet_raw')
 nnUNet_preprocessed = join(base, 'nnUNet_preprocessed') # or change to os.environ.get('nnUNet_preprocessed')
 nnUNet_results = join(base, 'nnUNet_results') # or change to os.environ.get('nnUNet_results')
