@@ -1,11 +1,3 @@
-# =========================================================
-# -*- coding: utf-8 -*-
-# @Time : 2024/6/18 13:00
-# @Author : Stefan Wang
-# @Email: 787758413@qq.com
-# @File : EC_embedding.py
-# @Project : CLIP-Driven-Universal-Model-main
-# =========================================================
 import os
 import clip
 import torch
