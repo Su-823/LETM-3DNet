@@ -1,8 +1,8 @@
 
-Official repository for LANTERN-Net: A Language-Enhanced Transformer-Mamba Network for Esophageal Cancer Segmentation
+Official repository for LETM-3DNet: A Language-Enhanced Transformer-Mamba Network for Esophageal Cancer Segmentation
 
 <p align="center">
-  <img src="image/arch.JPG" alt="LANTERN-Net Architecture" width="600"/>
+  <img src="image/arch.JPG" alt="LETM-3DNet Architecture" width="600"/>
 </p>
 
 ## Description of the Proposed Framework
