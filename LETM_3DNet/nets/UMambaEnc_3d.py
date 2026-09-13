@@ -551,7 +551,12 @@ class UMambaEnc(nn.Module):
 
         self.decoder = UNetResDecoder(self.encoder, num_classes, n_conv_per_stage_decoder, deep_supervision)
         # self.liner = nn.Linear(23,64)
-        self.text_module5 = nn.Conv1d(in_channels=512, out_channels=512, kernel_size=3, padding=1)
+        # self.text_module5 = nn.Conv1d(in_channels=768, out_channels=512, kernel_size=3, padding=1)
+        # TinyBERT (轻量级通用模型)特征维度为312
+        # BioBERT (生物医学专用)特征维度为768
+        # ClinicalBERT (临床文本专用)特征维度为768
+        # PubMedBERT (PubMed文献预训练)特征维度为768
+        self.text_module5 = nn.Conv1d(in_channels=312, out_channels=512, kernel_size=3, padding=1)
         self.text_module4 = nn.Conv1d(in_channels=512, out_channels=256, kernel_size=3, padding=1)
         self.text_module3 = nn.Conv1d(in_channels=256, out_channels=128, kernel_size=3, padding=1)
         self.text_module2 = nn.Conv1d(in_channels=128, out_channels=64, kernel_size=3, padding=1)
@@ -603,6 +608,22 @@ class UMambaEnc(nn.Module):
     #     print(f"image shape {x.shape}")
         # clinic = self.liner(clinic)
         clinic = clinic.unsqueeze(1)
+
+    # 强制确保clinic数据类型与text_module5参数类型匹配
+    # 当autocast启用时，模型参数可能是float16，但输入可能是float32
+    # 检查并强制转换所有相关参数到相同的数据类型
+        target_dtype = self.text_module5.weight.dtype
+        if torch.is_autocast_enabled():
+            clinic = clinic.to(torch.float16)
+        else:
+            clinic = clinic.to(target_dtype)
+
+        # 确保text_module5的参数也是正确的数据类型
+        if self.text_module5.weight.dtype != target_dtype:
+            self.text_module5.weight.data = self.text_module5.weight.data.to(target_dtype)
+        if self.text_module5.bias is not None and self.text_module5.bias.dtype != target_dtype:
+            self.text_module5.bias.data = self.text_module5.bias.data.to(target_dtype)
+
         skips = self.encoder(x) #state+bottle_neck 6 ceng!
         # print(len(skips))
         text5 = self.text_module5(clinic.transpose(1, 2)).transpose(1, 2)
@@ -728,3 +749,4 @@ def get_umamba_enc_3d_from_plans(
     model.apply(InitWeights_He(1e-2))
 
     return model
+
