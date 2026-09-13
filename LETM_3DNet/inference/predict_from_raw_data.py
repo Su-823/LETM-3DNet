@@ -552,29 +552,42 @@ class nnUNetPredictor(object):
         if self.verbose:
             print(f'move image to device {results_device}')
         data = data.to(results_device)
-        # print(f"clinic shape: {clinic.shape}")
-        clinic = clinic.to(results_device)
+        # 处理临床数据
+        if isinstance(clinic, dict):
+            # 如果是字典，提取临床信息
+            clinic_data = clinic.get('clinic', torch.zeros(312, dtype=torch.float32, device=results_device))
+        elif isinstance(clinic, torch.Tensor):
+            clinic_data = clinic
+        else:
+            clinic_data = torch.zeros(312, dtype=torch.float32, device=results_device)
+        
+        # 确保是张量并移动到设备
+        if not isinstance(clinic_data, torch.Tensor):
+            clinic_data = torch.tensor(clinic_data, dtype=torch.float32, device=results_device)
+        else:
+            clinic_data = clinic_data.to(results_device)
+        
+        # 确保临床数据有正确的形状 (batch_size, features)
+        if clinic_data.dim() == 1:
+            clinic_data = clinic_data.unsqueeze(0)  # 添加batch维度
+        elif clinic_data.dim() == 0:
+            clinic_data = clinic_data.unsqueeze(0).unsqueeze(0)  # 添加batch和feature维度
+        
+        # print(f"clinic shape: {clinic_data.shape}")
         # preallocate arrays
         if self.verbose:
             print(f'preallocating results arrays on device {results_device}')
-        predicted_logits = torch.zeros((self.label_manager.num_segmentation_heads, *data.shape[1:]),
-                                       dtype=torch.half,
-                                       device=results_device)
+        predicted_logits = torch.zeros((self.label_manager.num_segmentation_heads, *data.shape[1:]), dtype=torch.half, device=results_device)
         n_predictions = torch.zeros(data.shape[1:], dtype=torch.half, device=results_device)
         if self.use_gaussian:
-            gaussian = compute_gaussian(tuple(self.configuration_manager.patch_size), sigma_scale=1. / 8,
-                                        value_scaling_factor=10,
-                                        device=results_device)
+            gaussian = compute_gaussian(tuple(self.configuration_manager.patch_size), sigma_scale=1. / 8, value_scaling_factor=10, device=results_device)
 
         if self.verbose: print('running prediction')
         if not self.allow_tqdm and self.verbose: print(f'{len(slicers)} steps')
         for sl in tqdm(slicers, disable=not self.allow_tqdm):
             workon = data[sl][None]
-
             workon = workon.to(self.device, non_blocking=False)
-
-            prediction = self._internal_maybe_mirror_and_predict(workon,clinic)[0].to(results_device)
-
+            prediction = self._internal_maybe_mirror_and_predict(workon,clinic_data)[0].to(results_device)
             predicted_logits[sl] += (prediction * gaussian if self.use_gaussian else prediction)
             n_predictions[sl[1:]] += (gaussian if self.use_gaussian else 1)
 
@@ -582,8 +595,8 @@ class nnUNetPredictor(object):
         # check for infs
         if torch.any(torch.isinf(predicted_logits)):
             raise RuntimeError('Encountered inf in predicted array. Aborting... If this problem persists, '
-                               'reduce value_scaling_factor in compute_gaussian or increase the dtype of '
-                               'predicted_logits to fp32')
+                'reduce value_scaling_factor in compute_gaussian or increase the dtype of '
+                'predicted_logits to fp32')
         return predicted_logits
 
     def predict_sliding_window_return_logits(self, input_image: torch.Tensor,clinic:torch.Tensor) \
@@ -614,17 +627,39 @@ class nnUNetPredictor(object):
                                                            None)
 
                 slicers = self._internal_get_sliding_window_slicers(data.shape[1:]) #origianl is 1
-                # print(clinic.shape)
+                
+                # 处理临床数据形状
+                if isinstance(clinic, dict):
+                    # 如果是字典，提取临床信息
+                    clinic_data = clinic.get('clinic', torch.zeros(312, dtype=torch.float32, device=self.device))
+                elif isinstance(clinic, torch.Tensor):
+                    clinic_data = clinic
+                else:
+                    clinic_data = torch.zeros(312, dtype=torch.float32, device=self.device)
+                
+                # 确保是张量并移动到设备
+                if not isinstance(clinic_data, torch.Tensor):
+                    clinic_data = torch.tensor(clinic_data, dtype=torch.float32, device=self.device)
+                else:
+                    clinic_data = clinic_data.to(self.device)
+                
+                # 确保临床数据有正确的形状 (batch_size, features)
+                if clinic_data.dim() == 1:
+                    clinic_data = clinic_data.unsqueeze(0)  # 添加batch维度
+                elif clinic_data.dim() == 0:
+                    clinic_data = clinic_data.unsqueeze(0).unsqueeze(0)  # 添加batch和feature维度
+                
+                # print(clinic_data.shape)
                 if self.perform_everything_on_device and self.device != 'cpu':
                     # we need to try except here because we can run OOM in which case we need to fall back to CPU as a results device
                     try:
-                        predicted_logits = self._internal_predict_sliding_window_return_logits(data, clinic,slicers, self.perform_everything_on_device)
+                        predicted_logits = self._internal_predict_sliding_window_return_logits(data, clinic_data,slicers, self.perform_everything_on_device)
                     except RuntimeError:
                         print('Prediction on device was unsuccessful, probably due to a lack of memory. Moving results arrays to CPU')
                         empty_cache(self.device)
-                        predicted_logits = self._internal_predict_sliding_window_return_logits(data, clinic,slicers, False)
+                        predicted_logits = self._internal_predict_sliding_window_return_logits(data, clinic_data,slicers, False)
                 else:
-                    predicted_logits = self._internal_predict_sliding_window_return_logits(data, clinic,slicers, self.perform_everything_on_device)
+                    predicted_logits = self._internal_predict_sliding_window_return_logits(data, clinic_data,slicers, self.perform_everything_on_device)
 
                 empty_cache(self.device)
                 # revert padding
