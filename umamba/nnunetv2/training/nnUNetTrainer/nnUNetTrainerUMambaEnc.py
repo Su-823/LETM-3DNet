@@ -1,6 +1,8 @@
 from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
+from nnunetv2.utilities.helpers import dummy_context
 from nnunetv2.utilities.plans_handling.plans_handler import ConfigurationManager, PlansManager
-from torch import nn,autocast
+from torch import nn
+from torch.amp.autocast_mode import autocast
 from nnunetv2.nets.UMambaEnc_3d import get_umamba_enc_3d_from_plans
 from nnunetv2.nets.UMambaEnc_2d import get_umamba_enc_2d_from_plans
 from nnunetv2.training.dataloading.nnunet_dataset import nnUNetDataset
@@ -71,6 +73,9 @@ class nnUNetTrainerUMambaEnc(nnUNetTrainer):
         # If the device_type is 'cpu' then it's slow as heck and needs to be disabled.
         # If the device_type is 'mps' then it will complain that mps is not implemented, even if enabled=False is set. Whyyyyyyy. (this is why we don't make use of enabled=False)
         # So autocast will only be active if we have a cuda device.
+        if self.device.type == 'cuda':
+            clinic = clinic.to(torch.float16)
+
         with autocast(self.device.type, enabled=True) if self.device.type == 'cuda' else dummy_context():
             # output,logits = self.network(data, clinic, clinic_ori)
             # output = self.network(data, clinic, clinic_ori)
@@ -125,6 +130,9 @@ class nnUNetTrainerUMambaEnc(nnUNetTrainer):
         # If the device_type is 'cpu' then it's slow as heck and needs to be disabled.
         # If the device_type is 'mps' then it will complain that mps is not implemented, even if enabled=False is set. Whyyyyyyy. (this is why we don't make use of enabled=False)
         # So autocast will only be active if we have a cuda device.
+        if self.device.type == 'cuda':
+            clinic = clinic.to(torch.float16)
+            
         with autocast(self.device.type, enabled=True) if self.device.type == 'cuda' else dummy_context():
             # output,logits = self.network(data,clinic,clinic_ori)
             # output = self.network(data, clinic, clinic_ori)
@@ -190,15 +198,14 @@ class nnUNetTrainerUMambaEnc(nnUNetTrainer):
         # care about distributing training cases across GPUs.
         # clinic_tr = '/home/sribd/Desktop/WANGYIFAN/umamba/U-Mamba-main/data/EC_tr_index.csv'
         # clinic_ts = '/home/sribd/Desktop/WANGYIFAN/umamba/U-Mamba-main/data/EC_ts_index.csv'
-        clinic_all = '~/Desktop/LATM_ECS/data/nnUNet_raw/EC_index.csv'
-        embeding_data = "~/Desktop/LATM_ECS/data/nnUNet_raw/txt_encoding.pth"
+        clinic_all = '~/Desktop/DAFT-plus/U-Mamba-main/data/nnUNet_raw/EC_index_nor_0.csv'
         print(self.preprocessed_dataset_folder)
         dataset_tr = nnUNetDataset(self.preprocessed_dataset_folder, tr_keys,
                                    folder_with_segs_from_previous_stage=self.folder_with_segs_from_previous_stage,
-                                   num_images_properties_loading_threshold=0,csv_file=clinic_all,embeding_data=embeding_data)
+                                   num_images_properties_loading_threshold=0,csv_file=clinic_all)
         dataset_val = nnUNetDataset(self.preprocessed_dataset_folder, val_keys,
                                     folder_with_segs_from_previous_stage=self.folder_with_segs_from_previous_stage,
-                                    num_images_properties_loading_threshold=0,csv_file=clinic_all,embeding_data=embeding_data)
+                                    num_images_properties_loading_threshold=0,csv_file=clinic_all)
         return dataset_tr, dataset_val
 
     def on_validation_epoch_end(self, val_outputs):
