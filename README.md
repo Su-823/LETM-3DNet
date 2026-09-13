@@ -28,8 +28,8 @@ Requirements: `Ubuntu 20.04`, `CUDA 11.8`
 1. Create a virtual environment: `conda create -n latm python=3.10 -y` and `conda activate latm `
 2. Install [Pytorch](https://pytorch.org/get-started/previous-versions/#linux-and-windows-4) 2.0.1: `pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118`
 3. Install [Mamba](https://github.com/state-spaces/mamba): `pip install causal-conv1d>=1.2.0` and `pip install mamba-ssm --no-cache-dir`
-4. Download code: `git clone https://github.com/LATM_ECS`
-5. `cd LANTERN_ECS/umamba` and run `pip install -e .`
+4. Download code: `git clone https://github.com/LETM-3DNet`
+5. `cd LETM-3DNet/umamba` and run `pip install -e .`
 
 
 sanity test: Enter python command-line interface and run
@@ -51,7 +51,7 @@ nnUNetv2_plan_and_preprocess -d DATASET_ID --verify_dataset_integrity
 
 - Preprocessing the cinial text data (need to change the data path of cilnic data)
 ```bash
-python LANTERN_Net/EC_embedding.py
+python LETM-3DNet/EC_embedding.py
 ```
 
 ### Train 3D models
@@ -65,8 +65,12 @@ nnUNetv2_train DATASET_ID 3d_fullres all -tr nnUNetTrainerUMambaEnc    #need to 
 ## Model Inference
 
 ```bash
-python LANTERN_ECS/inference/test.py    #need to change the model path and test data path
+python LETM-3DNet/inference/test.py    #need to change the model path and test data path
 ```
+
+## Checkpoint
+
+[https://huggingface.co/Smqqqq/LETM_3DNet/tree/main](https://huggingface.co/Smqqqq/LETM_3DNet/tree/main)
 
 
 
@@ -78,7 +82,7 @@ The default data directory for the module is preset to /data. Users with existin
 
 ```python
 # An example to set other data path,
-base = '/home/user_name/Documents/LANTERN_Net/data'
+base = '/home/user_name/Documents/LETM-3DNet/data'
 nnUNet_raw = join(base, 'nnUNet_raw') # or change to os.environ.get('nnUNet_raw')
 nnUNet_preprocessed = join(base, 'nnUNet_preprocessed') # or change to os.environ.get('nnUNet_preprocessed')
 nnUNet_results = join(base, 'nnUNet_results') # or change to os.environ.get('nnUNet_results')
